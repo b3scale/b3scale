@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"os"
 	"strings"
 
 	"github.com/b3scale/b3scale/pkg/bbb"
@@ -16,8 +17,9 @@ func (c *Cli) createMeeting(ctx *cli.Context) error {
 		name = auth.GenerateRef(2)
 	}
 	feKey := ctx.String("frontend")
-	if feKey == "" {
-		return fmt.Errorf("a frontend is required")
+	backendHost := ctx.String("backend")
+	if (feKey == "") == (backendHost == "") {
+		return fmt.Errorf("specify exactly one of --frontend or --backend")
 	}
 
 	client, err := apiClient(ctx)
@@ -43,20 +45,37 @@ func (c *Cli) createMeeting(ctx *cli.Context) error {
 		bbbParams[tokens[0]] = tokens[1]
 	}
 
-	// Get frontend
-	state, err := getFrontendByKey(ctx.Context, client, feKey)
-	if err != nil {
-		return err
-	}
-	if state == nil {
-		return fmt.Errorf("frontend not found")
-	}
+	var backend *bbb.Backend
+	if feKey != "" {
+		// Get frontend and send the request through b3scale routing.
+		state, err := getFrontendByKey(ctx.Context, client, feKey)
+		if err != nil {
+			return err
+		}
+		if state == nil {
+			return fmt.Errorf("frontend not found")
+		}
 
-	// Make BBB request
-	apiHost := ctx.String("api")
-	backend := &bbb.Backend{
-		Host:   apiHost + "/bbb/" + feKey,
-		Secret: state.Frontend.Secret,
+		backend = &bbb.Backend{
+			Host:   ctx.String("api") + "/bbb/" + feKey,
+			Secret: state.Frontend.Secret,
+		}
+	} else {
+		if !strings.HasPrefix(backendHost, "http://") && !strings.HasPrefix(backendHost, "https://") {
+			return fmt.Errorf("backend host should start with http:// or https://")
+		}
+		if !strings.HasSuffix(backendHost, "/") {
+			backendHost += "/"
+		}
+		state, err := getBackendByHost(ctx.Context, client, backendHost)
+		if err != nil {
+			return err
+		}
+		if state == nil {
+			return fmt.Errorf("backend not found")
+		}
+		backend = state.Backend
+		fmt.Fprintln(os.Stderr, "Direct backend test: this meeting will not be tracked by b3scale.")
 	}
 	request := bbb.CreateRequest(bbbParams, nil).WithBackend(backend)
 

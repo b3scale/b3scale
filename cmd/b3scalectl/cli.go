@@ -263,13 +263,16 @@ func NewCli() *Cli {
 			{
 				Name:    "create-meeting",
 				Aliases: []string{"cm"},
-				Usage:   "create a meeting for a frontend",
+				Usage:   "create a meeting for a frontend or backend",
 				Action:  c.createMeeting,
 				Flags: []cli.Flag{
 					&cli.StringFlag{
-						Required: true,
-						Name:     "frontend",
-						Usage:    "the frontend to create the meeting for",
+						Name:  "frontend",
+						Usage: "the frontend to create the meeting for",
+					},
+					&cli.StringFlag{
+						Name:  "backend",
+						Usage: "the registered backend API host to test directly",
 					},
 					&cli.StringFlag{
 						Required: false,
