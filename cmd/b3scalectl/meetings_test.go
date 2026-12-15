@@ -31,3 +31,32 @@ func TestCreateMeetingRequiresExactlyOneTarget(t *testing.T) {
 		})
 	}
 }
+
+func TestCreateMeetingSubcommandsRequireTarget(t *testing.T) {
+	for _, target := range []string{"frontend", "backend"} {
+		t.Run(target, func(t *testing.T) {
+			err := NewCli().Run(context.Background(), []string{
+				"b3scalectl", "cm", target,
+			})
+			if err == nil || !strings.Contains(err.Error(), "usage: cm "+target) {
+				t.Fatalf("expected target usage error, got %v", err)
+			}
+		})
+	}
+}
+
+func TestCreateMeetingTargetFormsRemainAvailable(t *testing.T) {
+	tests := [][]string{
+		{"b3scalectl", "cm", "frontend", "--help"},
+		{"b3scalectl", "cm", "backend", "--help"},
+		{"b3scalectl", "cm", "--frontend", "example-frontend", "--help"},
+		{"b3scalectl", "cm", "--backend", "https://bbb.example.org/bigbluebutton/api/", "--help"},
+	}
+	for _, args := range tests {
+		t.Run(strings.Join(args[1:], "_"), func(t *testing.T) {
+			if err := NewCli().Run(context.Background(), args); err != nil {
+				t.Fatalf("meeting target form failed: %v", err)
+			}
+		})
+	}
+}

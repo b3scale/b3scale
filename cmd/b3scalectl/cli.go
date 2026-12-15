@@ -285,6 +285,38 @@ func NewCli() *Cli {
 						Usage: "key=value pairs to be passed to the meeting create request.",
 					},
 				},
+				Subcommands: []*cli.Command{
+					{
+						Name:   "frontend",
+						Usage:  "create a meeting through a frontend",
+						Action: c.createMeetingFrontend,
+						Flags: []cli.Flag{
+							&cli.StringFlag{
+								Name:  "name",
+								Usage: "name of the room. otherwise a random name will be generated.",
+							},
+							&cli.StringSliceFlag{
+								Name:  "param",
+								Usage: "key=value pairs to be passed to the meeting create request.",
+							},
+						},
+					},
+					{
+						Name:   "backend",
+						Usage:  "test meeting creation directly on a backend",
+						Action: c.createMeetingBackend,
+						Flags: []cli.Flag{
+							&cli.StringFlag{
+								Name:  "name",
+								Usage: "name of the room. otherwise a random name will be generated.",
+							},
+							&cli.StringSliceFlag{
+								Name:  "param",
+								Usage: "key=value pairs to be passed to the meeting create request.",
+							},
+						},
+					},
+				},
 			},
 			{
 				Name:  "db",

@@ -72,13 +72,13 @@ You can now use `b3scalectl` as described in the other chapters.
 Create a meeting through a frontend, allowing b3scale to select a backend:
 
 ```bash
-b3scalectl cm --frontend example-frontend
+b3scalectl cm frontend example-frontend
 ```
 
 To test a registered backend directly, pass its API host instead:
 
 ```bash
-b3scalectl cm --backend https://bbb.example.org/bigbluebutton/api/
+b3scalectl cm backend https://bbb.example.org/bigbluebutton/api/
 ```
 
-Direct backend tests use the backend's configured secret and bypass b3scale routing and meeting-state tracking. Use exactly one of `--frontend` or `--backend`.
+Direct backend tests use the backend's configured secret and bypass b3scale routing and meeting-state tracking. The legacy `b3scalectl cm --frontend example-frontend` form remains supported; `--backend` is also retained for compatibility.

@@ -11,13 +11,41 @@ import (
 )
 
 func (c *Cli) createMeeting(ctx *cli.Context) error {
+	return c.createMeetingFor(ctx, ctx.String("frontend"), ctx.String("backend"))
+}
+
+func (c *Cli) createMeetingFrontend(ctx *cli.Context) error {
+	frontendKey, err := meetingTargetArg(ctx, "frontend", "key")
+	if err != nil {
+		return err
+	}
+	return c.createMeetingFor(ctx, frontendKey, "")
+}
+
+func (c *Cli) createMeetingBackend(ctx *cli.Context) error {
+	backendHost, err := meetingTargetArg(ctx, "backend", "url")
+	if err != nil {
+		return err
+	}
+	return c.createMeetingFor(ctx, "", backendHost)
+}
+
+func meetingTargetArg(ctx *cli.Context, target, value string) (string, error) {
+	if ctx.NArg() != 1 {
+		return "", fmt.Errorf("usage: cm %s <%s>", target, value)
+	}
+	return ctx.Args().First(), nil
+}
+
+func (c *Cli) createMeetingFor(
+	ctx *cli.Context,
+	feKey, backendHost string,
+) error {
 	name := ctx.String("name")
 	if name == "" {
 		// We reuse the ref generator
 		name = auth.GenerateRef(2)
 	}
-	feKey := ctx.String("frontend")
-	backendHost := ctx.String("backend")
 	if (feKey == "") == (backendHost == "") {
 		return fmt.Errorf("specify exactly one of --frontend or --backend")
 	}
